@@ -3,11 +3,24 @@
 import {spiral} from '../lib/world.js';
 
 let cached = null;
+/** Datenbank-Adresse: die erste gültige aus den Einstellungen, die Vercel oder Neon setzen (DATABASE_URL, POSTGRES_URL …). */
+export const DB_VARS = ['DATABASE_URL', 'POSTGRES_URL', 'NEON_DATABASE_URL', 'DATABASE_URL_UNPOOLED', 'POSTGRES_URL_NON_POOLING', 'POSTGRES_PRISMA_URL'];
+export function dbUrl(env = process.env) { for (const k of DB_VARS) { const v = String(env[k] || '').trim(); if (/^postgres(ql)?:\/\/\S+$/.test(v)) return {name: k, url: v}; } return null; }
+/** Tabellen anlegen, falls es sie noch nicht gibt (einmal je Serverstart). */
+export const SCHEMA = [
+ `create table if not exists pl_players (id uuid primary key default gen_random_uuid(), token_hash text not null unique, name text not null, coins integer not null default 300 check (coins >= 0), xp integer not null default 0, streak integer not null default 0, last_daily text not null default '', created_at timestamptz not null default now(), last_seen timestamptz not null default now())`,
+ `create table if not exists pl_plots (id serial primary key, idx integer not null unique, px integer not null, py integer not null, owner uuid not null unique references pl_players(id), name text not null, tiles jsonb not null default '{}'::jsonb, hearts integer not null default 0, collected_at timestamptz not null default now(), created_at timestamptz not null default now(), updated_at timestamptz not null default now(), unique (px, py))`,
+ `create index if not exists pl_plots_updated on pl_plots (updated_at)`,
+ `create table if not exists pl_hearts (plot_id integer not null references pl_plots(id), player_id uuid not null references pl_players(id), day text not null, created_at timestamptz not null default now(), primary key (plot_id, player_id, day))`,
+ `create index if not exists pl_hearts_player_day on pl_hearts (player_id, day)`,
+ `create table if not exists pl_events (id bigserial primary key, at timestamptz not null default now(), plot_id integer references pl_plots(id), text text not null)`];
+export async function ensureSchema(sql) { for (const q of SCHEMA) await sql.query(q); }
 export async function store() {
   if (cached) return cached;
-  if (process.env.DATABASE_URL) { const {neon} = await import('@neondatabase/serverless'); cached = neonStore(neon(process.env.DATABASE_URL)); }
+  const db = dbUrl();
+  if (db) { const {neon} = await import('@neondatabase/serverless'); const sql = neon(db.url); await ensureSchema(sql); cached = neonStore(sql); }
   else if (process.env.PLOTLAND_MEMORY === '1') cached = memoryStore();
-  else throw Error('Keine Datenbank eingerichtet (DATABASE_URL fehlt).');
+  else throw Error('Keine Datenbank eingerichtet.');
   return cached;
 }
 export const publicPlot = p => p && ({id: p.id, idx: p.idx, px: p.px, py: p.py, name: p.name, owner_name: p.owner_name, tiles: p.tiles || {}, hearts: p.hearts | 0, updated_at: new Date(p.updated_at).toISOString()});

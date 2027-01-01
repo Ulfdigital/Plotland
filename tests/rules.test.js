@@ -13,3 +13,7 @@ test('Tagesbonus: einmal am Tag, Serie steigt',()=>{const t=Date.parse('2027-01-
 test('Einnahmen: höchstens 24 Stunden',()=>{const tiles={'0,0':{t:'house'}};const t=Date.now();assert.equal(income(tiles,new Date(t-36e5).toISOString(),t),6);assert.equal(income(tiles,new Date(t-100*36e5).toISOString(),t),144);});
 test('Herzen: nicht für sich selbst, einmal je Tag, 20 am Tag',()=>{assert.ok(heartCheck({ownerId:'a',playerId:'a'}));assert.ok(heartCheck({ownerId:'a',playerId:'b',alreadyToday:true}));assert.ok(heartCheck({ownerId:'a',playerId:'b',givenToday:20}));assert.equal(heartCheck({ownerId:'a',playerId:'b',givenToday:3}),null);});
 test('Level: wächst mit Erfahrung',()=>{assert.equal(levelOf(0),1);assert.equal(levelOf(100),2);assert.ok(levelOf(5000)>levelOf(1000));});
+test('Datenbank-Adresse: ungültiger Text wird übersprungen, POSTGRES_URL von Vercel wird genommen',async()=>{const {dbUrl}=await import('../api/_store.js');
+ assert.equal(dbUrl({DATABASE_URL:'Plotland – eine Welt für alle.'}),null);
+ assert.deepEqual(dbUrl({DATABASE_URL:'Plotland – eine Welt',POSTGRES_URL:'postgres://u:p@h/db'}),{name:'POSTGRES_URL',url:'postgres://u:p@h/db'});
+ assert.equal(dbUrl({DATABASE_URL:'postgresql://a@b/c'}).name,'DATABASE_URL');});
