@@ -163,7 +163,7 @@ function build(key) { act(async () => { const j = await api('place', {key, id: S
 
 // ---------- Ankommen ----------
 function askJoin(msg) { $('welcome').hidden = false; if (msg) { $('wVisit').hidden = false; $('wVisit').textContent = msg; } setTimeout(() => $('wName').focus(), 50); }
-$('wGo').onclick = () => act(async () => { const j = await api('join', {name: $('wName').value, plotName: $('wPlot').value}); S.key = j.key; try { localStorage.setItem(KEY, j.key); } catch {}
+$('wGo').onclick = () => act(async () => { $('wErr').hidden = true; let j; try { j = await api('join', {name: $('wName').value, plotName: $('wPlot').value}); } catch (e) { $('wErr').textContent = e.message; $('wErr').hidden = false; return; } S.key = j.key; try { localStorage.setItem(KEY, j.key); } catch {}
   S.me = j.me; S.plot = j.plot; addPlot(j.plot); $('welcome').hidden = true; showGame(); await loadWorld(); flyTo(j.plot.px, j.plot.py, 1.3, 1600); confetti();
   setTimeout(() => { toast(`Willkommen, ${j.me.name}! Du hast ${j.welcome} Taler zum Bauen.`); openBuild(); }, 1700); });
 $('wName').addEventListener('keydown', e => { if (e.key === 'Enter') $('wGo').click(); });
