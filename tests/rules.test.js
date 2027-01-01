@@ -1,0 +1,15 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {spiral, spiralIndex, cellOf, levelOf, cleanName, PLOT} from '../lib/world.js';
+import {place, daily, income, heartCheck} from '../lib/rules.js';
+test('Spirale: jedes Grundstück genau einmal, von innen nach außen',()=>{const seen=new Set();for(let n=0;n<1000;n++){const p=spiral(n);const k=p.px+','+p.py;assert.ok(!seen.has(k));seen.add(k);assert.equal(spiralIndex(p.px,p.py),n);}assert.deepEqual(spiral(0),{px:0,py:0});assert.ok([1,2,3,4,5,6,7,8].every(n=>Math.max(Math.abs(spiral(n).px),Math.abs(spiral(n).py))===1));});
+test('Felder: Grundstück und Weg',()=>{assert.deepEqual(cellOf(0,0),{px:0,py:0,lx:0,ly:0,road:false});assert.equal(cellOf(PLOT,0).road,true);assert.deepEqual(cellOf(-1,-1),{px:-1,py:-1,road:true});assert.equal(cellOf(-2,-2).lx,PLOT-1);});
+test('Namen: säubern und Schimpfwörter ablehnen',()=>{assert.equal(cleanName('  Ulf <b> '),'Ulf b');assert.equal(cleanName('a'),null);assert.equal(cleanName('F*ck you'),null);assert.equal(cleanName('x'.repeat(40)).length,20);});
+test('Bauen: kostet Taler, gibt Erfahrung, ersetzt und reißt ab',()=>{const me={coins:300,xp:0};let r=place({},me,'1,1','tree');assert.equal(r.coins,-25);assert.deepEqual(r.tiles,{'1,1':{t:'tree'}});
+ r=place(r.tiles,me,'1,1','bush');assert.equal(r.coins,-(15-12));r=place(r.tiles,me,'1,1','remove');assert.equal(r.coins,7);assert.deepEqual(r.tiles,{});
+ assert.ok(place({},me,'6,0','tree').error);assert.ok(place({},me,'1,1','house').error,'Haus erst ab Level 2');assert.ok(place({},{coins:10,xp:0},'1,1','tree').error);
+ const pro={coins:300,xp:100};r=place({},pro,'2,2','water');assert.ok(!r.error);assert.ok(place(r.tiles,pro,'2,2','tree').error,'nichts auf den Teich');});
+test('Tagesbonus: einmal am Tag, Serie steigt',()=>{const t=Date.parse('2027-01-02T12:00:00Z');const a=daily({last_daily:'',streak:0},t);assert.equal(a.coins,100);assert.equal(daily({last_daily:a.last_daily},t),null);const b=daily({last_daily:a.last_daily,streak:1},t+864e5);assert.equal(b.streak,2);assert.equal(b.coins,120);});
+test('Einnahmen: höchstens 24 Stunden',()=>{const tiles={'0,0':{t:'house'}};const t=Date.now();assert.equal(income(tiles,new Date(t-36e5).toISOString(),t),6);assert.equal(income(tiles,new Date(t-100*36e5).toISOString(),t),144);});
+test('Herzen: nicht für sich selbst, einmal je Tag, 20 am Tag',()=>{assert.ok(heartCheck({ownerId:'a',playerId:'a'}));assert.ok(heartCheck({ownerId:'a',playerId:'b',alreadyToday:true}));assert.ok(heartCheck({ownerId:'a',playerId:'b',givenToday:20}));assert.equal(heartCheck({ownerId:'a',playerId:'b',givenToday:3}),null);});
+test('Level: wächst mit Erfahrung',()=>{assert.equal(levelOf(0),1);assert.equal(levelOf(100),2);assert.ok(levelOf(5000)>levelOf(1000));});

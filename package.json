@@ -1,0 +1,14 @@
+{
+  "name": "plotland",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test tests/*.test.js",
+    "dev": "PLOTLAND_MEMORY=1 node dev/server.js"
+  },
+  "dependencies": {
+    "@neondatabase/serverless": "^1.0.0"
+  },
+  "engines": {"node": ">=20"}
+}

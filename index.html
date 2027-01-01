@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<title>Plotland – Eine Welt. Dein Grundstück.</title>
+<meta name="description" content="Plotland – eine Welt für alle. Sichere dir dein eigenes Grundstück und bau, was du willst. Neben dir bauen echte Spieler live mit. Ohne Kämpfe, ohne Download.">
+<meta property="og:title" content="Plotland – Eine Welt. Dein Grundstück.">
+<meta property="og:description" content="Sichere dir dein Grundstück auf der Insel, die alle gemeinsam bauen.">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#2b8fc9">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/style.css?v=0.1.0">
+</head>
+<body>
+<div id="sea"></div>
+<canvas id="map" aria-label="Die Insel von Plotland"></canvas>
+<header id="hud" hidden>
+ <div class="pill" id="coins" title="Taler">🪙 <b>0</b></div>
+ <div class="pill level" id="level"><span>Level <b>1</b></span><i><u></u></i></div>
+ <div class="pill" id="count" title="Grundstücke auf der Insel">🏝️ <b>0</b></div>
+</header>
+<div id="ticker" aria-live="polite"></div>
+<nav id="bar" hidden>
+ <button id="btnBuild"><span>🏗️</span>Bauen</button>
+ <button id="btnHome"><span>🏡</span>Mein Grundstück</button>
+ <button id="btnCollect"><span>🪙</span>Einsammeln</button>
+ <button id="btnShare"><span>🔗</span>Teilen</button>
+</nav>
+<section id="palette" hidden>
+ <div class="tabs" id="tabs"></div>
+ <div class="items" id="items"></div>
+ <p class="hint" id="hint">Wähle ein Bauteil und tippe auf ein Feld deines Grundstücks.</p>
+</section>
+<section id="card" hidden></section>
+<div id="toast" role="status"></div>
+<div id="welcome" hidden>
+ <div class="wBox">
+  <h1>Plotland</h1>
+  <p class="tag">Eine Welt. Dein Grundstück.</p>
+  <p id="wVisit" class="visit" hidden></p>
+  <p class="live"><b id="wCount">…</b> Grundstücke sind schon vergeben – die Insel wächst mit jedem neuen Spieler.</p>
+  <label>Wie heißt du?<input id="wName" maxlength="20" autocomplete="nickname" placeholder="z. B. Ulf"></label>
+  <label>Name deines Grundstücks <small>(freiwillig)</small><input id="wPlot" maxlength="28" placeholder="z. B. Sonnenwinkel"></label>
+  <button id="wGo" class="big">Grundstück sichern</button>
+  <p class="small">Kostenlos, ohne Anmeldung. Dein Spielstand bleibt auf diesem Gerät gespeichert.</p>
+  <button id="wLook" class="ghost">Erst mal umschauen</button>
+ </div>
+</div>
+<script type="module" src="/game.js?v=0.1.0"></script>
+</body>
+</html>
